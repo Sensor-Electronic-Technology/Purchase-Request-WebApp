@@ -128,12 +128,13 @@ Console.WriteLine($"Last Sub(0,1): {last.Substring(0,1)}");
 
 //await FixVendorCountry();
 
-await CountCheckIn();
+//await CountCheckIn();
 //await UpdateAllWithReminders();
 //await TestReminder();
 //await CleanUpReminderData();
-//await MigrateDatabase(true);
+//await MigrateDatabase(false);
 //await CreateRemindConfig();
+await UpdateAllWithReminders(false,false);
 
 /*var client=new MongoClient("mongodb://172.20.3.41:27017");
 var database = client.GetDatabase("purchase_req_db");
@@ -170,7 +171,7 @@ async Task CleanUpReminderData() {
 }
 
 async Task MigrateDatabase(bool prod=false) {
-    await RemoveAllBadField(prod);
+    //await RemoveAllBadField(prod);
     await UpdateAllWithReminders(prod);
 }
 
@@ -184,14 +185,19 @@ async Task RemoveAllBadField(bool prod=false) {
     Console.WriteLine("Check database");
 }
 
-async Task UpdateAllWithReminders(bool prod=false) {
+async Task UpdateAllWithReminders(bool prod=false,bool clearSilence=false) {
     var client=new MongoClient("mongodb://172.20.3.41:27017");
     var database = client.GetDatabase("purchase_req_db");
     var prCollection=database.GetCollection<PurchaseRequest>(prod ? "purchase_requests":"purchase_requests_dev");
-    var update=Builders<PurchaseRequest>.Update
-        .Set(e => e.ApprovalRemindDate,DateTime.MinValue)
-        .Set(e => e.OrderRemindDate,DateTime.MinValue)
-        .Set(e => e.CheckInRemindDate,DateTime.MinValue);
+    var update = Builders<PurchaseRequest>.Update
+        .Set(e => e.ApprovalRemindDate, DateTime.MinValue)
+        .Set(e => e.OrderRemindDate, DateTime.MinValue)
+        .Set(e => e.CheckInRemindDate, DateTime.MinValue);
+    if (clearSilence) {
+        update.Set(e => e.ApproveRemindSilenced, false)
+            .Set(e => e.OrderRemindSilenced, false)
+            .Set(e => e.CheckInRemindSilenced, false);
+    }
     
     await prCollection.UpdateManyAsync(_ => true, update);
     Console.WriteLine("Check Database");

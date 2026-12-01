@@ -56,6 +56,10 @@ public class PurchaseRequestService {
     public Task<PurchaseRequest> GetPurchaseRequest(string id) {
         return this._requestDataService.GetPurchaseRequest(ObjectId.Parse(id));
     }
+
+    public Task<bool> SilenceReminder(ObjectId prId,PrStatus status) {
+        return this._requestDataService.UpdateSilenceReminder(prId, status);
+    }
     
     public async Task<PurchaseRequestInput> CreatePrInput(UserProfile requester) {
         var input= new PurchaseRequestInput() {
@@ -84,6 +88,8 @@ public class PurchaseRequestService {
         input.PrUrl=$"https://purchasing.seti.com/action/{input.Id.ToString()}/{(int)PrUserAction.APPROVE}";
         return input;
     }
+    
+    
     public async Task<bool> CreatePurchaseRequest(PurchaseRequestInput input) {
         var purchaseRequest=new PurchaseRequest {
             _id = input.Id ?? ObjectId.GenerateNewId(),

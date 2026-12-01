@@ -6,5 +6,6 @@ public enum PrUserAction {
     MODIFY,
     CANCEL,
     CHECKIN,
-    REPEAT
+    REPEAT,
+    SILENCE,
 }

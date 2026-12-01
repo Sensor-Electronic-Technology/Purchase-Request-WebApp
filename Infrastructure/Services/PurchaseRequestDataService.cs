@@ -44,6 +44,18 @@ public class PurchaseRequestDataService {
         }
         return [];
     }
+    
+    public async Task<bool> UpdateSilenceReminder(ObjectId id,PrStatus status, CancellationToken ct = default) {
+        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e._id, id);
+        var update = status switch {
+            PrStatus.NeedsApproval => Builders<PurchaseRequest>.Update.Set(e => e.ApproveRemindSilenced, true),
+            PrStatus.Approved => Builders<PurchaseRequest>.Update.Set(e => e.OrderRemindSilenced, true),
+            PrStatus.Ordered => Builders<PurchaseRequest>.Update.Set(e => e.CheckInRemindSilenced, true),
+            _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
+        };
+        var result = await this._purchaseRequestCollection.UpdateOneAsync(filter, update, cancellationToken: ct);
+        return result is { IsAcknowledged: true };
+    }
 
     private async IAsyncEnumerable<PurchaseRequest> GetRequesterRequests(string username,string? email) {
         var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
@@ -194,6 +206,7 @@ public class PurchaseRequestDataService {
         }
         return null;
     }
+    
 
     public async Task<bool> DeletePurchaseRequest(ObjectId id) {
         var result=await this._purchaseRequestCollection.DeleteOneAsync(e => e._id == id);

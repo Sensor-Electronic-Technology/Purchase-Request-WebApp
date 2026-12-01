@@ -143,7 +143,9 @@ public class PrReminderService {
 
     private async IAsyncEnumerable<PrReminder> GetRequestWaitingApproval(RemindConfig config,
         [EnumeratorCancellation] CancellationToken ct = default) {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.NeedsApproval);
+        var filter =Builders<PurchaseRequest>.Filter.And(
+            Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.NeedsApproval),
+            Builders<PurchaseRequest>.Filter.Eq(e => e.ApproveRemindSilenced, false));
         var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
         using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions, ct);
         while (await cursor.MoveNextAsync(ct)) {
@@ -164,7 +166,9 @@ public class PrReminderService {
     }
 
     private async IAsyncEnumerable<PrReminder> GetRequestWaitingOrder(RemindConfig config,List<string> purchaserEmails) {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Approved);
+        var filter =Builders<PurchaseRequest>.Filter.And(
+            Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Approved),
+            Builders<PurchaseRequest>.Filter.Eq(e => e.OrderRemindSilenced, false));
         var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
         using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions);
         while (await cursor.MoveNextAsync()) {
@@ -185,7 +189,10 @@ public class PrReminderService {
     }
 
     private async IAsyncEnumerable<PrReminder> GetCheckInReminders(RemindConfig config) {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Ordered);
+        //var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Ordered);
+        var filter =Builders<PurchaseRequest>.Filter.And(
+            Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Ordered),
+            Builders<PurchaseRequest>.Filter.Eq(e => e.CheckInRemindSilenced, false));
         var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
         using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions);
         while (await cursor.MoveNextAsync()) {

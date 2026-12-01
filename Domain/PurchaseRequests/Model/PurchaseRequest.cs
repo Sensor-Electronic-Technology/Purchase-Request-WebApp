@@ -36,6 +36,9 @@ public class PurchaseRequest {
     public DateTime ApprovalRemindDate { get; set; } = DateTime.MinValue;
     public DateTime OrderRemindDate { get; set; } = DateTime.MinValue;
     public DateTime CheckInRemindDate { get; set; } = DateTime.MinValue;
+    public bool ApproveRemindSilenced { get; set; } = false;
+    public bool OrderRemindSilenced { get; set; } = false;
+    public bool CheckInRemindSilenced { get; set; } = false;
 
     public PurchaseRequestInput ToInput() {
         return new PurchaseRequestInput {
