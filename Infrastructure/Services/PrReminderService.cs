@@ -221,7 +221,7 @@ public class PrReminderService {
         message.To.AddRange(reminder.Recipients.Select(recipient => new MailboxAddress(recipient,recipient)));
         message.Subject = $"Purchase Request Reminder-{reminder.StatusText} Needed";
         var body = htmlMessage.Replace("{{ pr_title }}", reminder.Title)
-            .Replace("{{ reminder_type }}", reminder.StatusText.ToLower())
+            .Replace("{{ reminder_type }}", reminder.StatusText.ToLowerInvariant())
             .Replace("{{ pr_link }}",
                 $"  <a style=\"color: #0c63e4\" href=\"{reminder.PrLink}\">Purchase Request Link</a>");
         var builder = new BodyBuilder {
@@ -230,68 +230,4 @@ public class PrReminderService {
         message.Body = builder.ToMessageBody();
         return message;
     }
-
-    /*private async IAsyncEnumerable<PrReminder> GetRequestWaitingApproval(
-        [EnumeratorCancellation] CancellationToken ct = default) {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.NeedsApproval);
-        var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
-        using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions, ct);
-        while (await cursor.MoveNextAsync(ct)) {
-            foreach (var prItem in cursor.Current) {
-                var now = _timeProvider.Now();
-                var repeat = prItem.ApprovalRemindDate > DateTime.MinValue;
-                var deltaMin = repeat
-                    ? _timeProvider.MinutesSince(now, prItem.ApprovalRemindDate)
-                    : _timeProvider.MinutesSince(now, prItem.Created);
-                var needReminder = repeat
-                    ? deltaMin >= _reminderSettings.ApprovalTimeRepeatMins
-                    : deltaMin >= _reminderSettings.ApprovalTimeMins;
-                if (needReminder) {
-                    yield return PrReminder.FromPurchaseRequest(prItem, now, deltaMin);
-                }
-            }
-        }
-    }
-
-    private async IAsyncEnumerable<PrReminder> GetRequestWaitingOrder(List<string> purchaserEmails) {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Approved);
-        var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
-        using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions);
-        while (await cursor.MoveNextAsync()) {
-            foreach (var prItem in cursor.Current) {
-                var now = _timeProvider.Now();
-                var repeat = prItem.OrderRemindDate > DateTime.MinValue;
-                var deltaMin = repeat
-                    ? _timeProvider.MinutesSince(now, prItem.OrderRemindDate)
-                    : _timeProvider.MinutesSince(now, prItem.ApprovedDate);
-                var needReminder = repeat
-                    ? deltaMin >= _reminderSettings.OrderTimeRepeatMins
-                    : deltaMin >= _reminderSettings.OrderTimeMins;
-                if (needReminder) {
-                    yield return PrReminder.FromPurchaseRequest(prItem, now, deltaMin, purchaserEmails);
-                }
-            }
-        }
-    }
-
-    private async IAsyncEnumerable<PrReminder> GetRequestWaitingDelivery() {
-        var filter = Builders<PurchaseRequest>.Filter.Eq(e => e.Status, PrStatus.Ordered);
-        var findOptions = new FindOptions<PurchaseRequest>() { BatchSize = 10 };
-        using IAsyncCursor<PurchaseRequest>? cursor = await this._prCollection.FindAsync(filter, findOptions);
-        while (await cursor.MoveNextAsync()) {
-            foreach (var prItem in cursor.Current) {
-                var now = _timeProvider.Now();
-                var repeat = prItem.CheckInRemindDate > DateTime.MinValue;
-                var deltaMin = repeat
-                    ? _timeProvider.MinutesSince(now, prItem.CheckInRemindDate)
-                    : _timeProvider.MinutesSince(now, prItem.OrderedDate);
-                var needReminder = repeat
-                    ? deltaMin >= _reminderSettings.CheckInTimeRepeatMins
-                    : deltaMin >= _reminderSettings.CheckInTimeMins;
-                if (needReminder) {
-                    yield return PrReminder.FromPurchaseRequest(prItem, now, deltaMin);
-                }
-            }
-        }
-    }*/
 }

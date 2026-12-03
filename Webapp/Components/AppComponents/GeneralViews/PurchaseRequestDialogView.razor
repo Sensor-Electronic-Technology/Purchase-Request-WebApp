@@ -14,33 +14,55 @@
                     @switch (this.UserProfile.Role) {
                         case nameof(PurchaseRequestRole.Requester): {
                             if (this.UserProfile._id == this.PurchaseRequest?.Requester.Username) {
-                                if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="autorenew" Text="Modify Request"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
+                                switch (this.PurchaseRequest?.Status) {
+                                    case PrStatus.NeedsApproval or PrStatus.Approved:
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="autorenew" Text="Modify Request"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Text="Cancel" Icon="highlight_off"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
+                                        break;
+                                    case PrStatus.Ordered:
+                                        <RadzenButton Size="ButtonSize.Medium"
+                                                      ButtonStyle="ButtonStyle.Info"
+                                                      Text="Check-in Order"
+                                                      Icon="input"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                        <RadzenButton Text="Silence Check-In Reminder" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="notifications_off"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
+                                    case PrStatus.Delivered: {
+                                        if (this.PurchaseRequest?.CheckInResult?.Complete == false) {
+                                            <RadzenButton Size="ButtonSize.Medium"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Text="Finish Check-in Order"
+                                                          Icon="input"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                            <RadzenButton Text="Silence Check-In Reminder"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Icon="notifications_off"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        }
 
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Text="Cancel" Icon="highlight_off"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
-                                }else if (this.PurchaseRequest?.Status is PrStatus.Ordered) {
-                                    <RadzenButton Size="ButtonSize.Medium"
-                                                  ButtonStyle="ButtonStyle.Info"
-                                                  Text="Check-in Order"
-                                                  Icon="input"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
-                                    <RadzenButton Text="Silence Check-In Reminder" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="notifications_off"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
-                                    <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="repeat_one"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
-                                } else if (this.PurchaseRequest?.Status is PrStatus.Delivered or PrStatus.Rejected) {
-                                    <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="repeat_one"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
+                                    }
+                                    case PrStatus.Rejected: {
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
+                                    }
                                 }
                             } else {
-                                if(this.PurchaseRequest?.Status is PrStatus.Delivered or PrStatus.Rejected){
+                                if (this.PurchaseRequest?.Status is PrStatus.Delivered or PrStatus.Rejected) {
                                     <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
                                                   Icon="repeat_one"
                                                   Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
@@ -50,47 +72,93 @@
                                     </RadzenCard>
                                 }
                             }
+
                             break;
                         }
                         case nameof(PurchaseRequestRole.Approver): {
                             if (this.PurchaseRequest?.Requester.Username == this.UserProfile._id) {
-                                if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Text="Approve/Reject" Icon="done_all"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.APPROVE))"/>
-                                    if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval) {
-                                        <RadzenButton Text="Silence Approval Reminder" ButtonStyle="ButtonStyle.Info"
+                                switch (this.PurchaseRequest?.Status) {
+                                    case PrStatus.NeedsApproval or PrStatus.Approved: {
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Text="Approve/Reject" Icon="done_all"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.APPROVE))"/>
+                                        if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval) {
+                                            <RadzenButton Text="Silence Approval Reminder"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Icon="notifications_off"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        }
+
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="autorenew" Text="Modify Request"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Text="Cancel" Icon="highlight_off"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
+                                        break;
+                                    }
+                                    case PrStatus.Ordered: {
+                                        <RadzenButton Size="ButtonSize.Medium"
+                                                      ButtonStyle="ButtonStyle.Info"
+                                                      Text="Check-in Order"
+                                                      Icon="input"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                        <RadzenButton Text="Silence Check-in Reminder"
+                                                      ButtonStyle="ButtonStyle.Info"
                                                       Icon="notifications_off"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
                                     }
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="autorenew" Text="Modify Request"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
+                                    case PrStatus.Delivered: {
+                                        if (this.PurchaseRequest?.CheckInResult?.Complete == false) {
+                                            <RadzenButton Size="ButtonSize.Medium"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Text="Finish Check-in Order"
+                                                          Icon="input"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                            <RadzenButton Text="Silence Check-In Reminder"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Icon="notifications_off"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        }
 
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Text="Cancel" Icon="highlight_off"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
-                                } else if (this.PurchaseRequest?.Status is PrStatus.Ordered or PrStatus.Delivered or PrStatus.Rejected) {
-                                    <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="repeat_one"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
+                                    }
+                                    case PrStatus.Rejected: {
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
+                                    }
                                 }
                             } else if (this.PurchaseRequest?.Approver.Username == this.UserProfile._id) {
-                                if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-                                    <RadzenButton Size="ButtonSize.Medium" 
-                                                  ButtonStyle="ButtonStyle.Info" 
-                                                  Text="Approve/Reject" 
-                                                  Icon="done_all"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.APPROVE))"/>
-                                    if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval) {
-                                        <RadzenButton Text="Silence Approval Reminder" ButtonStyle="ButtonStyle.Info"
-                                                      Icon="notifications_off"
-                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                switch (this.PurchaseRequest?.Status) {
+                                    case PrStatus.NeedsApproval or PrStatus.Approved: {
+                                        <RadzenButton Size="ButtonSize.Medium"
+                                                      ButtonStyle="ButtonStyle.Info"
+                                                      Text="Approve/Reject"
+                                                      Icon="done_all"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.APPROVE))"/>
+                                        if (this.PurchaseRequest?.Status is PrStatus.NeedsApproval) {
+                                            <RadzenButton Text="Silence Approval Reminder"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Icon="notifications_off"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        }
+
+                                        break;
                                     }
-                                } else if (this.PurchaseRequest?.Status is PrStatus.Ordered or PrStatus.Delivered or PrStatus.Rejected) {
-                                    <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="repeat_one"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                    case PrStatus.Ordered or PrStatus.Delivered or PrStatus.Rejected:
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        break;
                                 }
                             }
 
@@ -103,7 +171,6 @@
                                         <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
                                                       Icon="autorenew" Text="Modify Request"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
-
                                         <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
                                                       Text="Cancel" Icon="highlight_off"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
@@ -122,7 +189,6 @@
                                                       Icon="autorenew"
                                                       Text="Modify Request"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.MODIFY))"/>
-
                                         <RadzenButton Size="ButtonSize.Medium"
                                                       ButtonStyle="ButtonStyle.Info"
                                                       Text="Cancel"
@@ -136,30 +202,30 @@
                                                       Text="Check-in Order"
                                                       Icon="input"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
-                                        
                                         <RadzenButton Text="Silence Check-in Reminder" ButtonStyle="ButtonStyle.Info"
                                                       Icon="notifications_off"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
-                                        
                                         <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
                                                       Text="Cancel" Icon="highlight_off"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
                                         break;
                                     }
                                     case PrStatus.Delivered: {
-                                        <RadzenButton Text="Repeat Request"
-                                                      ButtonStyle="ButtonStyle.Info"
-                                                      Size="ButtonSize.Medium"
-                                                      Icon="repeat_one"
-                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
                                         if (this.PurchaseRequest?.CheckInResult?.Complete == false) {
                                             <RadzenButton Size="ButtonSize.Medium"
                                                           ButtonStyle="ButtonStyle.Info"
-                                                          Text="Check-in Order"
+                                                          Text="Finish Check-in Order"
                                                           Icon="input"
                                                           Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                            <RadzenButton Text="Silence Check-In Reminder"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Icon="notifications_off"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
                                         }
 
+                                        <RadzenButton Text="Repeat Request" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="repeat_one"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
                                         break;
                                     }
                                     case PrStatus.Rejected: {
@@ -172,36 +238,45 @@
                                     }
                                 }
                             } else {
-                                if (this.PurchaseRequest?.Status == PrStatus.Approved) {
-                                    <RadzenButton Size="ButtonSize.Medium"
-                                                  ButtonStyle="ButtonStyle.Info"
-                                                  Icon="shopping_cart_checkout"
-                                                  Text="Order Request"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.ORDER))"/>
-                                    <RadzenButton Text="Silence Order Reminder" ButtonStyle="ButtonStyle.Info"
-                                                  Icon="notifications_off"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
-                                } else if (this.PurchaseRequest?.Status == PrStatus.Ordered) {
-                                    <RadzenButton Size="ButtonSize.Medium"
-                                                  ButtonStyle="ButtonStyle.Info"
-                                                  Text="Check-in Order"
-                                                  Icon="input"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
-                                    <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
-                                                  Text="Cancel" Icon="highlight_off"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
-                                } else if (this.PurchaseRequest is { Status: PrStatus.Delivered }) {
-                                    <RadzenButton Text="Repeat Request"
-                                                  ButtonStyle="ButtonStyle.Info"
-                                                  Size="ButtonSize.Medium"
-                                                  Icon="repeat_one"
-                                                  Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
-                                    if (this.PurchaseRequest?.CheckInResult?.Complete == false) {
+                                switch (this.PurchaseRequest?.Status) {
+                                    case PrStatus.Approved:
+                                        <RadzenButton Size="ButtonSize.Medium"
+                                                      ButtonStyle="ButtonStyle.Info"
+                                                      Icon="shopping_cart_checkout"
+                                                      Text="Order Request"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.ORDER))"/>
+                                        <RadzenButton Text="Silence Order Reminder" ButtonStyle="ButtonStyle.Info"
+                                                      Icon="notifications_off"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.SILENCE))"/>
+                                        break;
+                                    case PrStatus.Ordered:
                                         <RadzenButton Size="ButtonSize.Medium"
                                                       ButtonStyle="ButtonStyle.Info"
                                                       Text="Check-in Order"
                                                       Icon="input"
                                                       Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                        <RadzenButton Size="ButtonSize.Medium" ButtonStyle="ButtonStyle.Info"
+                                                      Text="Cancel" Icon="highlight_off"
+                                                      Click="@(() => this.UserActionHandler(PrUserAction.CANCEL))"/>
+                                        break;
+                                    default: {
+                                        if (this.PurchaseRequest is { Status: PrStatus.Delivered }) {
+                                            if (this.PurchaseRequest?.CheckInResult?.Complete == false) {
+                                                <RadzenButton Size="ButtonSize.Medium"
+                                                              ButtonStyle="ButtonStyle.Info"
+                                                              Text="Check-in Order"
+                                                              Icon="input"
+                                                              Click="@(() => this.UserActionHandler(PrUserAction.CHECKIN))"/>
+                                            }
+
+                                            <RadzenButton Text="Repeat Request"
+                                                          ButtonStyle="ButtonStyle.Info"
+                                                          Size="ButtonSize.Medium"
+                                                          Icon="repeat_one"
+                                                          Click="@(() => this.UserActionHandler(PrUserAction.REPEAT))"/>
+                                        }
+
+                                        break;
                                     }
                                 }
                             }
@@ -215,18 +290,20 @@
 
     </RadzenStack>
     <PurchaseRequestView PurchaseRequest="@this.PurchaseRequest" Mode="@EditMode.VIEW"/>
-    <RadzenButton Icon="close" 
+    <RadzenButton Icon="close"
                   Text="Close"
-                  ButtonStyle="ButtonStyle.Danger" 
+                  ButtonStyle="ButtonStyle.Danger"
                   Size="ButtonSize.Medium"
-                  Click="@(()=>this._dialogService.CloseSide())"/>
+                  Click="@(() => this._dialogService.CloseSide())"/>
 </RadzenStack>
-    
-    
+
+
 @code {
     [Inject] DialogService _dialogService { get; set; }
     [Parameter] public PurchaseRequest? PurchaseRequest { get; set; }
+
     [Parameter] public bool ShowActions { get; set; } = true;
+
     //[Parameter] public string Role { get; set; }
     //[Parameter] public PrStatus Status { get; set; }
     [Parameter] public UserProfile UserProfile { get; set; }
@@ -237,4 +314,5 @@
         this._dialogService.CloseSide();
         await this.UserAction.InvokeAsync(new UserActionEventArg(action, this.PurchaseRequest._id.ToString()));
     }
+
 }

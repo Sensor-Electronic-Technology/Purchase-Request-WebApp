@@ -134,8 +134,8 @@ Console.WriteLine($"Last Sub(0,1): {last.Substring(0,1)}");
 //await CleanUpReminderData();
 //await MigrateDatabase(false);
 //await CreateRemindConfig();
-await UpdateAllWithReminders(false,false);
-
+//await UpdateAllWithReminders(true,true);
+await UpdateAllWithSilenceReminders(true);
 /*var client=new MongoClient("mongodb://172.20.3.41:27017");
 var database = client.GetDatabase("purchase_req_db");
 var prCollection=database.GetCollection<PurchaseRequest>("purchase_requests_dev");
@@ -198,6 +198,19 @@ async Task UpdateAllWithReminders(bool prod=false,bool clearSilence=false) {
             .Set(e => e.OrderRemindSilenced, false)
             .Set(e => e.CheckInRemindSilenced, false);
     }
+    
+    await prCollection.UpdateManyAsync(_ => true, update);
+    Console.WriteLine("Check Database");
+}
+
+async Task UpdateAllWithSilenceReminders(bool prod=false) {
+    var client=new MongoClient("mongodb://172.20.3.41:27017");
+    var database = client.GetDatabase("purchase_req_db");
+    var prCollection=database.GetCollection<PurchaseRequest>(prod ? "purchase_requests":"purchase_requests_dev");
+    var update = Builders<PurchaseRequest>.Update
+        .Set(e => e.ApproveRemindSilenced, false)
+        .Set(e => e.OrderRemindSilenced, false)
+        .Set(e => e.CheckInRemindSilenced, false);
     
     await prCollection.UpdateManyAsync(_ => true, update);
     Console.WriteLine("Check Database");

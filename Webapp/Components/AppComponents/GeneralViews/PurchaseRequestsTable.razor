@@ -34,13 +34,13 @@
                 </RadzenText>
             </RadzenCard>
             <RadzenCard>
-                <RadzenToggleButton ButtonStyle="ButtonStyle.Success" 
-                                    ToggleButtonStyle="ButtonStyle.Danger" 
-                                    ToggleShade="Shade.Default" 
+                <RadzenToggleButton ButtonStyle="ButtonStyle.Success"
+                                    ToggleButtonStyle="ButtonStyle.Danger"
+                                    ToggleShade="Shade.Default"
                                     Click=@ToggleButtonHandler
-                                    Text="@this._toggleText" 
+                                    Text="@this._toggleText"
                                     Value="@this._showAllUsers"
-                                    InputAttributes="@(new Dictionary<string,object>(){ { "aria-label", "Button" }})" />
+                                    InputAttributes="@(new Dictionary<string, object>() { { "aria-label", "Button" } })"/>
                 <RadzenDataGrid @ref="@this._dataGrid"
                                 TItem="PurchaseRequest"
                                 Data="@this.PurchaseRequests"
@@ -69,7 +69,8 @@
                     </GroupHeaderTemplate>
                     <HeaderTemplate>
                         <RadzenStack Orientation="Orientation.Horizontal">
-                            <RadzenButton Click="@this.ClearFilterHandler" Text="Clear Filter(s)" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Icon="clear_all"/>
+                            <RadzenButton Click="@this.ClearFilterHandler" Text="Clear Filter(s)"
+                                          Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Icon="clear_all"/>
                         </RadzenStack>
                     </HeaderTemplate>
                     <Columns>
@@ -80,22 +81,26 @@
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn Property="Title" Title="Title" Visible="true"/>
                         <RadzenDataGridColumn Property="Description" Title="Description" Visible="false"/>
-                        <RadzenDataGridColumn Property="Requester" FilterProperty="Requester.Name" Type="@typeof(string)" Title="Requester" Visible="true">
+                        <RadzenDataGridColumn Property="Requester" FilterProperty="Requester.Name"
+                                              Type="@typeof(string)" Title="Requester" Visible="true">
                             <Template Context="request">
                                 @request.Requester.Name
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Property="Approver" FilterProperty="Approver.Name" Type="@typeof(string)" Title="Approver" Visible="true">
+                        <RadzenDataGridColumn Property="Approver" FilterProperty="Approver.Name" Type="@typeof(string)"
+                                              Title="Approver" Visible="true">
                             <Template Context="request">
                                 @request.Approver.Name
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Property="Department" FilterProperty="Department.Name" Type="@typeof(string)" Title="Department" Visible="false">
+                        <RadzenDataGridColumn Property="Department" FilterProperty="Department.Name"
+                                              Type="@typeof(string)" Title="Department" Visible="false">
                             <Template Context="request">
                                 @request.Department?.Name
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Property="Vendor" FilterProperty="Vendor.Name" Type="@typeof(string)" Title="Vendor" Visible="false">
+                        <RadzenDataGridColumn Property="Vendor" FilterProperty="Vendor.Name" Type="@typeof(string)"
+                                              Title="Vendor" Visible="false">
                             <Template Context="request">
                                 @request.Vendor?.Name
                             </Template>
@@ -175,7 +180,7 @@
     [Inject] private DialogService _dialogService { get; set; }
     [Inject] private NotificationService _notificationService { get; set; }
     [Inject] private ILogger<PurchaseRequestsTable> _logger { get; set; }
-    
+
     [Parameter] public List<PurchaseRequest> PurchaseRequests { get; set; }
     [Parameter] public List<PurchaseRequestStatus>? PurchaseReqStatuses { get; set; }
     [Parameter] public PurchaseRequest? SelectedPurchaseRequest { get; set; }
@@ -202,8 +207,8 @@
             try {
                 _ = this._dialogService.OpenSideAsync<PurchaseRequestDialogView>("Purchase Request",
                     new Dictionary<string, object?> {
-                        { "PurchaseRequest", this.SelectedPurchaseRequest }, 
-                        { "UserProfile", this.UserProfile }, 
+                        { "PurchaseRequest", this.SelectedPurchaseRequest },
+                        { "UserProfile", this.UserProfile },
                         { "UserAction", EventCallback.Factory.Create<UserActionEventArg>(this, this.UserActionHandler) }
                     }, new SideDialogOptions() {
                         Width = "50%",
@@ -217,7 +222,7 @@
             }
         }
     }
-    
+
     private async Task SelectedStatusChangedHandler(string obj) {
         var pr = this.PurchaseRequests.FirstOrDefault(pr => pr._id.ToString() == obj);
         if (pr != null) {
@@ -225,7 +230,7 @@
             await this.SelectedPurchaseRequestChanged.InvokeAsync(pr);
             //Okay to await here, I think this is because of how the event callbacks are handler.
             //the event callback on the selected row must not operate on a seperate thread??
-            await this._dialogService.OpenSideAsync<PurchaseRequestDialogView>("Purchase Request", 
+            await this._dialogService.OpenSideAsync<PurchaseRequestDialogView>("Purchase Request",
                 new Dictionary<string, object?> {
                     { "PurchaseRequest", this.SelectedPurchaseRequest },
                     { "UserProfile", this.UserProfile },
@@ -287,7 +292,7 @@
             }
         }
     }
-    
+
     private async Task ClearFilterHandler() {
         foreach (var col in this._dataGrid.ColumnsCollection) {
             await this._dataGrid.ClearFilter(col, true);
@@ -307,105 +312,156 @@
                 case nameof(PurchaseRequestRole.Requester): {
                     if (this.UserProfile._id == args.Data?.Requester.Username) {
                         List<ContextMenuItem> menuList;
-                        if (args.Data.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
-                                new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
-                            ];
-
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                        switch (args.Data.Status) {
+                            case PrStatus.NeedsApproval or PrStatus.Approved:
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
+                                    new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                            case PrStatus.Ordered:
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                    new ContextMenuItem() { Text = "Silence Check-In Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                            case PrStatus.Delivered: {
+                                if (!args.Data.CheckInResult?.Complete == false) {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                        new ContextMenuItem() { Text = "Silence Check-In Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
+                                } else {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
                                 }
-                            );
-                        }else if (args.Data.Status is PrStatus.Ordered) {
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                            }
+                            case PrStatus.Rejected: {
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                            }
+                        }
+                    } else {
+                        List<ContextMenuItem> menuList;
+                        if (args.Data?.Status is PrStatus.Delivered or PrStatus.Rejected) {
                             menuList = [
-                                new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
-                                new ContextMenuItem() { Text = "Silence Check-In Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
                                 new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
                             ];
                             this._contextMenuService.Open(args, menuList, (e) => {
-                                    this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
-                        }else if(args.Data.Status is  PrStatus.Delivered or PrStatus.Rejected) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                            ];
-                            this._contextMenuService.Open(args, menuList, (e) => {
-                                    this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
+                                this.ContextActionHandler(args, e).Wait();
+                            });
                         }
                     }
+
                     break;
                 }
                 case nameof(PurchaseRequestRole.Approver): {
                     List<ContextMenuItem> menuList;
-                    if(args.Data?.Requester.Username==this.UserProfile._id) {
-                        if (args.Data.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-  
-                            if (args.Data.Status is PrStatus.NeedsApproval) {
-                                menuList = [
-                                    new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
-                                    new ContextMenuItem() { Text = "Silence Approval Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
-                                    new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
-                                    new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" },
-                                ];
-                            } else {
-                                menuList = [
-                                    new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
-                                    new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
-                                    new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
-                                ];
+                    if (args.Data?.Requester.Username == this.UserProfile._id) {
+                        switch (args.Data.Status) {
+                            case PrStatus.NeedsApproval or PrStatus.Approved: {
+                                if (args.Data.Status is PrStatus.NeedsApproval) {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
+                                        new ContextMenuItem() { Text = "Silence Approval Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                        new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
+                                        new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" },
+                                    ];
+                                } else {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
+                                        new ContextMenuItem() { Text = "Modify Request", Value = PrUserAction.MODIFY, Icon = "autorenew" },
+                                        new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
+                                    ];
+                                }
+
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
                             }
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                            case PrStatus.Ordered:{
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                    new ContextMenuItem() { Text = "Silence Check-in Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
-                        }else if(args.Data.Status is PrStatus.Ordered or PrStatus.Delivered) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
-                                new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                            ];
-                            if (args.Data.Status is PrStatus.Ordered) {
-                                menuList.Add(new ContextMenuItem() { Text = "Silence Check-in Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" });
+                                });
+                                break; 
                             }
-                            this._contextMenuService.Open(args, menuList, (e) => {
-                                    this.ContextActionHandler(args, e).Wait();
+                            case PrStatus.Delivered: {
+                                if (args.Data.CheckInResult?.Complete == false) {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                        new ContextMenuItem() { Text = "Silence Check-In Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
+                                } else {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
                                 }
-                            );
-                        }else if(args.Data.Status is PrStatus.Rejected) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                            ];
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
+                                });
+                                break;
+                            }
+                            case PrStatus.Rejected: {
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                            }
                         }
-                    }else if (args.Data?.Approver.Username == this.UserProfile._id) {
-                        if (args.Data.Status is PrStatus.NeedsApproval or PrStatus.Approved) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
-                                
-                            ];
-                            if (args.Data.Status is PrStatus.NeedsApproval) {
-                                menuList.Add(new ContextMenuItem() { Text = "Silence Approval Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" });
+                    } else if (args.Data?.Approver.Username == this.UserProfile._id) {
+                        switch (args.Data.Status) {
+                            case PrStatus.NeedsApproval or PrStatus.Approved: {
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Approve/Reject Request", Value = PrUserAction.APPROVE, Icon = "done_all" },
+                                ];
+                                if (args.Data.Status is PrStatus.NeedsApproval) {
+                                    menuList.Add(new ContextMenuItem() { Text = "Silence Approval Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" });
+                                }
+
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
                             }
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                            case PrStatus.Ordered or PrStatus.Delivered or PrStatus.Rejected:
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
-                        } else if(args.Data.Status is PrStatus.Ordered or PrStatus.Delivered or PrStatus.Rejected) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                            ];
-                            this._contextMenuService.Open(args, menuList, (e) => {
-                                    this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
+                                });
+                                break;
                         }
                     }
+
                     break;
                 }
                 case nameof(PurchaseRequestRole.Purchaser): {
@@ -418,9 +474,8 @@
                                     new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
                                 ];
                                 this._contextMenuService.Open(args, menuList, (e) => {
-                                        this.ContextActionHandler(args, e).Wait();
-                                    }
-                                );
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
                                 break;
                             }
                             case PrStatus.Approved: {
@@ -431,9 +486,8 @@
                                     new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
                                 ];
                                 this._contextMenuService.Open(args, menuList, (e) => {
-                                        this.ContextActionHandler(args, e).Wait();
-                                    }
-                                );
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
                                 break;
                             }
                             case PrStatus.Ordered: {
@@ -443,22 +497,27 @@
                                     new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
                                 ];
                                 this._contextMenuService.Open(args, menuList, (e) => {
-                                        this.ContextActionHandler(args, e).Wait();
-                                    }
-                                );
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
                                 break;
                             }
                             case PrStatus.Delivered: {
-                                menuList = [
-                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                                ];
-                                if(args.Data.CheckInResult is { Complete: false }) {
-                                    menuList.Add(new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" });
+
+                                if (args.Data.CheckInResult is { Complete: false }) {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Finish Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                        new ContextMenuItem() { Text = "Silence Check-in Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                        new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
+                                    ];
+                                } else {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
                                 }
+                                
                                 this._contextMenuService.Open(args, menuList, (e) => {
-                                        this.ContextActionHandler(args, e).Wait();
-                                    }
-                                );
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
                                 break;
                             }
                             case PrStatus.Rejected: {
@@ -466,43 +525,55 @@
                                     new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
                                 ];
                                 this._contextMenuService.Open(args, menuList, (e) => {
-                                        this.ContextActionHandler(args, e).Wait();
-                                    }
-                                );
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
                                 break;
                             }
                         }
                     } else {
-                        if (args.Data?.Status == PrStatus.Approved) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Order Request", Value = PrUserAction.ORDER, Icon = "shopping_cart_checkout" },
-                                new ContextMenuItem() { Text = "Silence Order Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
-                            ];
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                        switch (args.Data?.Status) {
+                            case PrStatus.Approved:
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Order Request", Value = PrUserAction.ORDER, Icon = "shopping_cart_checkout" },
+                                    new ContextMenuItem() { Text = "Silence Order Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
-                        } else if (args.Data?.Status == PrStatus.Ordered) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
-                                new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
-                            ];
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                                });
+                                break;
+                            case PrStatus.Ordered:
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                    new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
+                                
+                            case PrStatus.Delivered: {
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                if (args.Data.CheckInResult is { Complete: false }) {
+                                    menuList.Add(new ContextMenuItem() { Text = "Finish Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" });
                                 }
-                            );
-                        }else if (args.Data?.Status == PrStatus.Delivered) {
-                            menuList = [
-                                new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                            ];
-                            if(args.Data.CheckInResult is { Complete: false }) {
-                                menuList.Add(new ContextMenuItem() { Text = "Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" });
+
+                                this._contextMenuService.Open(args, menuList, (e) => {
+                                    this.ContextActionHandler(args, e).Wait();
+                                });
+                                break;
                             }
-                            this._contextMenuService.Open(args, menuList, (e) => {
+                            default: {
+                                menuList = [
+                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                ];
+                                this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
-                                }
-                            );
-                        } 
+                                });
+                                break;
+                            }
+                        }
                     }
                     break;
                 }
@@ -520,21 +591,26 @@
             await this.UserAction.InvokeAsync(arg);
         }
     }
+
     void ShowColumnPicker(MouseEventArgs args) =>
         this._contextMenuService.Open(args, ds =>
             @<RadzenListBox TValue="object" Style="height:200px;background-color:#fff"
-                            SelectAllText="@this._dataGrid.AllColumnsText" 
+                            SelectAllText="@this._dataGrid.AllColumnsText"
                             AllowSelectAll="@_dataGrid.AllowPickAllColumns"
                             MaxSelectedLabels="@this._dataGrid.ColumnsPickerMaxSelectedLabels"
-                            SelectedItemsText="@this._dataGrid.ColumnsShowingText" FilterCaseSensitivity=FilterCaseSensitivity.CaseInsensitive
+                            SelectedItemsText="@this._dataGrid.ColumnsShowingText"
+                            FilterCaseSensitivity=FilterCaseSensitivity.CaseInsensitive
                             Multiple="true" AllowFiltering="@this._dataGrid.ColumnsPickerAllowFiltering"
                             Placeholder="@this._dataGrid.AllColumnsText"
                             Data="@this._dataGrid.ColumnsCollection"
                             TextProperty="ColumnPickerTitle"
                             Value="@(this._dataGrid.ColumnsCollection.Where(c => c.GetVisible()))"
-                            Change=@(args => { var checkedColumns = ((IEnumerable<object>)args).Cast<RadzenDataGridColumn<PurchaseRequest>>(); this._dataGrid.ColumnsCollection.ToList().ForEach(c => c.Visible = checkedColumns.Contains(c)); })/>
+                            Change=@(args => {
+                                var checkedColumns = ((IEnumerable<object>)args).Cast<RadzenDataGridColumn<PurchaseRequest>>();
+                                this._dataGrid.ColumnsCollection.ToList().ForEach(c => c.Visible = checkedColumns.Contains(c));
+                            })/>
         );
-    
+
     private void ToggleButtonHandler() {
         if (this._showAllUsers) {
             this._showAllUsers = false;
@@ -544,4 +620,5 @@
             this._toggleText = "Show Only My Requests";
         }
     }
+
 }
