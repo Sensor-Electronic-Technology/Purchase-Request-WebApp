@@ -507,7 +507,7 @@
                                     menuList = [
                                         new ContextMenuItem() { Text = "Finish Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
                                         new ContextMenuItem() { Text = "Silence Check-in Reminder", Value = PrUserAction.SILENCE, Icon = "notifications_off" },
-                                        new ContextMenuItem() { Text = "Cancel Request", Value = PrUserAction.CANCEL, Icon = "highlight_off" }
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
                                     ];
                                 } else {
                                     menuList = [
@@ -552,13 +552,17 @@
                                 break;
                                 
                             case PrStatus.Delivered: {
-                                menuList = [
-                                    new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
-                                ];
                                 if (args.Data.CheckInResult is { Complete: false }) {
-                                    menuList.Add(new ContextMenuItem() { Text = "Finish Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" });
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Finish Check-in Order", Value = PrUserAction.CHECKIN, Icon = "input" },
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
+                                    
+                                } else {
+                                    menuList = [
+                                        new ContextMenuItem() { Text = "Repeat Request", Value = PrUserAction.REPEAT, Icon = "repeat_one" }
+                                    ];
                                 }
-
                                 this._contextMenuService.Open(args, menuList, (e) => {
                                     this.ContextActionHandler(args, e).Wait();
                                 });
